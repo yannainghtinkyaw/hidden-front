@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hidden Front</title>
+<meta name="claude:search" content="Hidden Front is a two-player turn-based war strategy game, like Battleship mixed with a base-building strategy game. Players choose Human, Robot or Alien, place buildings on a hidden 8x8 map, train units, use powers and hunt for the enemy headquarters. Illustrated sand-and-sea map on a dark red-brown frame.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#241512;--panel:#38221d;--panel2:#4b2f28;--line:#6d463b;--ink:#fbeee0;--dim:#d2b5a4;--red:#e8402c;--gold:#ffd27a;--ok:#9fdc6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Saira,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;background:var(--panel2);min-height:44px;padding:6px 14px;font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.go{background:var(--red);color:#fff}
+svg{display:block}
+h1{font:400 clamp(40px,12vw,68px)/.95 "Saira Stencil One",Impact,sans-serif;margin:0}
+h2{font-size:22px;margin:0 0 8px;line-height:1.1}
+p{margin:0 0 8px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* home */
+#home{max-width:1000px;margin:auto;padding:0 16px 32px}
+.hero{margin:0 -16px;position:relative;overflow:hidden;border-bottom:4px solid var(--red)}
+.hero svg{width:100%;height:auto}
+.hero h1{position:absolute;left:16px;top:14px;color:#fff;-webkit-text-stroke:6px #2a1310;paint-order:stroke fill}
+.lead{font-size:17px;margin:14px 0}
+.facs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fac{padding:8px 4px;text-align:center;border:3px solid transparent;background:var(--panel)}
+.fac svg{width:72%;margin:0 auto 4px}
+.fac[aria-pressed=true]{border-color:var(--gold);background:var(--panel2)}
+.about{background:var(--panel);border-radius:8px;padding:14px;margin:8px 0 16px}
+.about ul{margin:0;padding-left:20px}.about li{margin:3px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.row>*{flex:1 1 140px}
+input{background:#1a0e0c;border:2px solid var(--line);border-radius:6px;min-height:48px;padding:6px 12px;width:100%}
+label{display:block;font-size:14px;color:var(--dim);margin-bottom:10px}
+#code{text-transform:uppercase}
+.msg{color:#ffb3a3;min-height:22px}
+/* game */
+#game{max-width:1120px;margin:auto;padding:6px 8px 10px;display:grid;gap:6px;min-height:100dvh;align-content:start}
+.top{display:flex;align-items:center;gap:6px}
+.who{flex:1;display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:6px;padding:3px 8px;border-bottom:4px solid transparent}
+.who.on{border-color:var(--red);background:var(--panel2)}
+.who svg{width:30px;flex:none}.who div{font-size:14px;line-height:1.2;overflow:hidden}.who b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:15px}
+#clock{font:400 22px/1 "Saira Stencil One",Impact,sans-serif;min-width:46px;text-align:center}
+#menu{padding:0 10px;font-size:22px}
+.stats{display:flex;gap:14px;align-items:center;font-size:15px;padding:0 4px}
+.stats b{font-size:18px;color:var(--gold)}
+.pips{display:inline-flex;gap:2px;vertical-align:middle}.pips i{width:8px;height:14px;border-radius:2px;background:#1a0e0c}.pips i.f{background:#6fd3ff}
+.boards{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}
+.wrap{width:min(100%,45dvh)}
+.wrap h3{margin:0 0 3px;font-size:15px;display:none}
+.board{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;border:3px solid #150b09;user-select:none}
+.board>svg.map,.cells,.things,.fxs{position:absolute;inset:0;width:100%;height:100%}
+.things,.fxs{pointer-events:none}
+.cells{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr)}
+.cells button{min-height:0;padding:0;border-radius:0;background:none}
+.cells button:focus-visible{outline-offset:-3px}
+.th{position:absolute}.th svg{width:100%;height:100%}
+.hpb{position:absolute;left:8%;right:8%;bottom:3%;height:5px;background:#150b09;border-radius:3px;overflow:hidden}.hpb i{display:block;height:100%;background:var(--ok)}.hpb i.low{background:var(--red)}
+.sh{position:absolute;inset:1px;border:2px solid #a6f04e;border-radius:28%;opacity:.8}.sh.one{opacity:.4}
+.emp::after{content:"OFF";position:absolute;inset:0;display:grid;place-items:center;background:#0b2a3a70;color:#c9f3ff;text-shadow:0 0 3px #000,0 0 3px #000;font-weight:700;font-size:13px}
+.dot{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center}
+.dot.miss::before{content:"";width:34%;height:34%;border-radius:50%;background:#f7e6d6;opacity:.75}
+.dot.wreck{background:#0008}.dot.wreck::before{content:"✕";font-weight:700;font-size:22px;color:#ff9a6b}
+.dot.b{background:#e8402c66;box-shadow:inset 0 0 0 2px #ff7a5f}.dot.b svg{width:88%;height:88%}
+.dot.b span{position:absolute;right:1px;bottom:0;background:#150b09;border-radius:3px;font-size:13px;line-height:1.05;padding:0 3px;font-weight:700}
+.aim{position:absolute;width:12.5%;height:12.5%;background:#ffd27a55;box-shadow:inset 0 0 0 2px var(--gold)}.aim.bad{background:#e8402c66;box-shadow:inset 0 0 0 2px var(--red)}.aim.good{background:#9fdc6a55;box-shadow:inset 0 0 0 2px var(--ok)}
+.selb{outline:3px solid var(--gold);outline-offset:-2px;border-radius:4px}
+.boom{position:absolute;width:12.5%;height:12.5%;animation:boom .75s both}
+.boom::before{content:"";position:absolute;inset:-25%;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#ffd75e 24%,#ff6a2a 48%,#5a1f1000 72%)}
+.boom.miss::before{background:radial-gradient(circle,#fff8 0 18%,#d9c2a588 40%,#0000 68%);inset:0}
+.boom.shield::before{background:radial-gradient(circle,#0000 30%,#a6f04e 55%,#0000 70%)}
+.boom.kill::before{inset:-90%}.boom.found::before,.boom.heal::before,.boom.build::before{background:radial-gradient(circle,#0000 30%,#6fd3ff 52%,#0000 68%)}
+@keyframes boom{0%{transform:scale(.1);opacity:0}25%{opacity:1}60%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,3px)}75%{transform:translate(3px,2px)}}
+.sw,.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.sw button,.tabs button{padding:2px 6px;background:var(--panel)}
+.sw [aria-pressed=true],.tabs [aria-pressed=true]{background:var(--ink);color:#2a1310}
+.hint{display:flex;gap:6px;align-items:center;min-height:46px;background:var(--panel);border-radius:6px;padding:3px 4px 3px 10px;font-size:15px;line-height:1.25}
+.hint span{flex:1}.hint button{padding:4px 12px}
+.cards{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.card{flex:0 0 128px;padding:6px;display:grid;grid-template-rows:52px auto auto 1fr;text-align:left;font-size:14px;line-height:1.2;background:var(--panel);border:2px solid transparent;align-content:start;font-weight:400}
+.card svg{height:48px;width:100%}.card b{font-size:15px}.card em{font-style:normal;color:var(--gold);font-weight:600}.card small{font-size:13px;color:var(--dim)}
+.card.sel{border-color:var(--gold);background:var(--panel2)}.card.no{opacity:.6}
+.card .big{font:400 34px/48px "Saira Stencil One",Impact,sans-serif;text-align:center;color:#6fd3ff}
+#log{list-style:none;margin:0;padding:6px 10px;background:var(--panel);border-radius:6px;font-size:14px;color:var(--dim);max-height:112px;overflow:auto}#log li:first-child{color:var(--ink)}
+#end{width:100%;font-size:18px}
+@media(min-width:820px){.boards{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:min(100%,60dvh)}.wrap h3{display:block}.wrap[data-off]{display:block!important}.sw{display:none}.card{flex-basis:150px}}
+@media(max-width:819px){.wrap[data-off]{display:none}}
+dialog{background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:10px;padding:18px;width:min(92vw,460px);max-height:88dvh;overflow:auto}
+dialog::backdrop{background:#120806c9}
+dialog li{margin:5px 0}dialog ol{padding-left:22px;margin:0 0 12px}
+.room{font:400 46px/1.1 "Saira Stencil One",Impact,sans-serif;letter-spacing:4px;color:var(--gold);text-align:center;margin:6px 0 12px;user-select:all}
+</style>
+</head>
+<body>
+<main id="home">
+  <div class="hero" id="hero"></div>
+  <p class="lead">Build a secret base. Hunt for the enemy HQ. Destroy it before they find yours.</p>
+  <div class="facs" id="facs"></div>
+  <div class="about" id="about"></div>
+  <label>Your name<input id="name" maxlength="14" autocomplete="nickname" placeholder="Commander"></label>
+  <div class="row"><button class="go" id="solo">Practice vs computer</button><button id="resume" hidden>Continue last game</button></div>
+  <div id="online">
+    <div class="row"><button class="go" id="create">Create online room</button></div>
+    <div class="row"><input id="code" maxlength="5" placeholder="Room code" aria-label="Room code" autocomplete="off"><button id="join">Join room</button></div>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <button id="help1">How to play</button>
+</main>
+<main id="game" hidden>
+  <div class="top"><div class="who" id="w0"></div><div id="clock"></div><div class="who" id="w1"></div><button id="menu" aria-label="Menu">≡</button></div>
+  <div class="stats" id="stats"></div>
+  <div class="sw" id="sw"><button data-b="own">Your base</button><button data-b="foe">Enemy base</button></div>
+  <div class="boards">
+    <section class="wrap" id="own"><h3>Your base</h3><div class="board"></div></section>
+    <section class="wrap" id="foe"><h3>Enemy base</h3><div class="board"></div></section>
+  </div>
+  <div class="hint" id="hint" aria-live="polite"></div>
+  <div class="tabs" id="tabs"><button data-t="build">Build</button><button data-t="army">Attack</button><button data-t="power">Powers</button></div>
+  <div class="cards" id="cards"></div>
+  <button class="go" id="end"></button>
+  <ul id="log"></ul>
+</main>
+<dialog id="dlg"></dialog>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
